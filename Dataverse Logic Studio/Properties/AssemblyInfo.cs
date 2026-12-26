@@ -1,16 +1,15 @@
 ﻿using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("Dataverse Logic Studio")]
-[assembly: AssemblyDescription("Explore Dataverse table metadata, search columns, and save proposed schema changes as local drafts.")]
+[assembly: AssemblyDescription("Dynamics 365 & Power Platform Developer Toolkit")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Shahzaib Ul Hassan S/O Safdar Ali")]
 [assembly: AssemblyProduct("Dataverse Logic Studio")]
-[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCopyright("Copyright © Shahzaib Ul Hassan 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
