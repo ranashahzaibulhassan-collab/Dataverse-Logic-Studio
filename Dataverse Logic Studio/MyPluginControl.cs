@@ -7,6 +7,7 @@ using System.Data;
 using System.Xml.Linq;
 using System.Drawing;
 using System.Linq;
+using System.IO;
 using System.Windows.Forms;
 using Label = System.Windows.Forms.Label;
 using XrmToolBox.Extensibility;
@@ -129,6 +130,7 @@ namespace Dataverse_Logic_Studio
                 tabs.Controls.Add(ActionButton(name, Math.Max(70, name.Length * 8 + 20), go, name == "Tables"));
             }
             side.Controls.Add(Caption("Quick Actions", 165));
+            side.Controls.Add(ActionButton("Download Diyal icon", 162, DownloadDiyalIcon));
             side.Controls.Add(ActionButton("Open draft", 162, OpenDraft));
             side.Controls.Add(ActionButton("Sample project", 162, () => { if (ReplaceDraft()) Sample(); }));
             Place(layout, side, 0, 2, 1, 4);
@@ -427,6 +429,22 @@ namespace Dataverse_Logic_Studio
         {
             return MessageBox.Show("Replace the current local draft? Unsaved changes will be lost.",
                 "Replace draft", MessageBoxButtons.YesNo) == DialogResult.Yes;
+        }
+
+        private void DownloadDiyalIcon()
+        {
+            using (var dialog = new SaveFileDialog { FileName = "Diyal.png", Filter = "PNG image (*.png)|*.png" })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    File.WriteAllBytes(dialog.FileName, Convert.FromBase64String(DiyalIcons.Big));
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    MessageBox.Show(this, ex.Message, "Cannot save icon", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void SaveDraft()
