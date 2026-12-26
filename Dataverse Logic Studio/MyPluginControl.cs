@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Label = System.Windows.Forms.Label;
 using XrmToolBox.Extensibility;
 
 namespace Dataverse_Logic_Studio
