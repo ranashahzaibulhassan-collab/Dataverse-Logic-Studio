@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("Dataverse Logic Studio")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyDescription("Explore Dataverse table metadata, search columns, and save proposed schema changes as local drafts.")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("Shahzaib Ul Hassan")]
 [assembly: AssemblyProduct("Dataverse Logic Studio")]
 [assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
