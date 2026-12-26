@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("Dataverse Logic Studio")]
 [assembly: AssemblyDescription("Explore Dataverse table metadata, search columns, and save proposed schema changes as local drafts.")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Shahzaib Ul Hassan")]
+[assembly: AssemblyCompany("Shahzaib Ul Hassan S/O Safdar Ali")]
 [assembly: AssemblyProduct("Dataverse Logic Studio")]
 [assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
