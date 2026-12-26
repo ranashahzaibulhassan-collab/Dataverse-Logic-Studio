@@ -279,4 +279,55 @@
     <Error Condition="!Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets'))" />
   </Target>
   <Import Project="..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets" Condition="Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" />
+  <ItemGroup>
+    <None Include="Images\Diyal.png" Condition="Exists('Images\Diyal.png')" />
+    <None Include="Images\Diyal82.png" Condition="Exists('Images\Diyal82.png')" />
+  </ItemGroup>
+  <UsingTask TaskName="BuildDiyalIcons" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Folder ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="System.Drawing" />
+      <Using Namespace="System.Drawing" />
+      <Using Namespace="System.Drawing.Imaging" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Func<string,int,string> encode = (file, size) => {
+            using (var image = Image.FromFile(Path.Combine(Folder, file)))
+            using (var bitmap = new Bitmap(size, size))
+            using (var stream = new MemoryStream())
+            {
+                using (var graphics = Graphics.FromImage(bitmap))
+                {
+                    graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    float scale = (float)size / Math.Max(image.Width, image.Height);
+                    float w = image.Width * scale, h = image.Height * scale;
+                    graphics.DrawImage(image, (size-w)/2, (size-h)/2, w, h);
+                }
+                bitmap.Save(stream, ImageFormat.Png);
+                return Convert.ToBase64String(stream.ToArray());
+            }
+        };
+        var source = "namespace Dataverse_Logic_Studio { internal static class DiyalIcons { " +
+            "public const string Small = \"" + encode("Diyal.png", 32) + "\"; " +
+            "public const string Big = \"" + encode("Diyal82.png", 80) + "\"; } }";
+        if (!File.Exists(OutputFile) || File.ReadAllText(OutputFile) != source)
+            File.WriteAllText(OutputFile, source);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="PrepareDiyalIcons" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true' and Exists('Images\Diyal.png') and Exists('Images\Diyal82.png')">
+    <PropertyGroup>
+      <DefineConstants>$(DefineConstants);LOCAL_DIYAL_ICONS</DefineConstants>
+      <DiyalSource>$(IntermediateOutputPath)DiyalIcons.g.cs</DiyalSource>
+    </PropertyGroup>
+    <BuildDiyalIcons Folder="$(MSBuildProjectDirectory)\Images" OutputFile="$(MSBuildProjectDirectory)\$(DiyalSource)" />
+    <ItemGroup>
+      <Compile Include="$(DiyalSource)" />
+      <FileWrites Include="$(DiyalSource)" />
+    </ItemGroup>
+  </Target>
 </Project>
