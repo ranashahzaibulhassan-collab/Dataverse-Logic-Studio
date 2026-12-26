@@ -35,6 +35,8 @@ namespace Dataverse_Logic_Studio
             "Calendar|Duration|OTP|Formula|Rollup|Calculated").Split('|');
         private DataTable columns;
         private DataRow editing;
+        private TableLayoutPanel mainLayout;
+        private Panel workspace;
         private int connectionVersion;
 
         public MyPluginControl()
@@ -95,6 +97,7 @@ namespace Dataverse_Logic_Studio
                 layout.RowStyles.Add(height == 0 ? new RowStyle(SizeType.Percent, 100) :
                     new RowStyle(SizeType.Absolute, height));
 
+            mainLayout = layout;
             var header = Strip();
             var title = Caption("◈  Dataverse Logic Studio V5", 390);
             title.Font = new Font("Segoe UI", 16, FontStyle.Bold);
@@ -106,7 +109,7 @@ namespace Dataverse_Logic_Studio
             foreach (var name in "Home|JavaScript Studio|Web API & FetchXML|C# Plugin Studio|API & Execution|App Configuration|Solutions|Data Explorer|Tools|Utilities|Settings".Split('|'))
             {
                 var item = ActionButton(name, name == "App Configuration" ? 140 : 101,
-                    name == "App Configuration" ? new Action(() => grid.Focus()) : null, name == "App Configuration");
+                    name == "App Configuration" ? new Action(ShowTables) : name == "Home" ? new Action(ShowHome) : null, name == "App Configuration");
                 item.Height = 46;
                 ribbon.Controls.Add(item);
             }
@@ -118,7 +121,9 @@ namespace Dataverse_Logic_Studio
             {
                 Action go = null;
                 if (name == "Tables") go = () => table.Focus();
-                if (name == "Columns") go = () => grid.Focus();
+                if (name == "Columns") go = ShowTables;
+                if (name == "Forms") go = ShowFormPreview;
+                if (name == "Sitemap") go = ShowSitemapPreview;
                 side.Controls.Add(ActionButton(name, 162, go, name == "Tables"));
                 tabs.Controls.Add(ActionButton(name, Math.Max(70, name.Length * 8 + 20), go, name == "Tables"));
             }
@@ -194,6 +199,83 @@ namespace Dataverse_Logic_Studio
             layout.Controls.Add(child, x, y);
             layout.SetColumnSpan(child, w);
             layout.SetRowSpan(child, h);
+        }
+
+
+        private void ShowTables()
+        {
+            if (workspace != null) { Controls.Remove(workspace); workspace.Dispose(); workspace = null; }
+            mainLayout.Visible = true;
+            grid.Focus();
+        }
+
+        private FlowLayoutPanel NewPreview(string title)
+        {
+            if (workspace != null) { Controls.Remove(workspace); workspace.Dispose(); }
+            mainLayout.Visible = false;
+            workspace = new Panel { Dock = DockStyle.Fill, BackColor = Navy, AutoScroll = true };
+            var content = Strip(true);
+            content.AutoScroll = true;
+            content.Padding = new Padding(24);
+            var heading = Caption(title, 900);
+            heading.Font = new Font("Segoe UI", 19, FontStyle.Bold);
+            heading.Height = 52;
+            content.Controls.Add(heading);
+            content.Controls.Add(ActionButton("← Tables and columns", 190, ShowTables, true));
+            workspace.Controls.Add(content);
+            Controls.Add(workspace);
+            workspace.BringToFront();
+            return content;
+        }
+
+        private void ShowHome()
+        {
+            var content = NewPreview("Dataverse Logic Studio V5");
+            content.Controls.Add(Caption("Build  •  Configure  •  Integrate  •  Test  •  Deploy", 850));
+            content.Controls.Add(Caption("Quick tools and screens", 500));
+            var tools = new FlowLayoutPanel { Width = 980, Height = 180, WrapContents = true };
+            tools.Controls.Add(ActionButton("Tables and columns", 220, ShowTables, true));
+            tools.Controls.Add(ActionButton("Form designer preview", 220, ShowFormPreview));
+            tools.Controls.Add(ActionButton("Sitemap designer preview", 220, ShowSitemapPreview));
+            content.Controls.Add(tools);
+            content.Controls.Add(Caption("Environment", 350));
+            content.Controls.Add(Caption(environment.Text, 800));
+        }
+
+        private void ShowFormPreview()
+        {
+            var content = NewPreview("Forms & UI  /  Account – Main Form");
+            content.Controls.Add(Caption("Design preview  •  Sample account fields", 900));
+            content.Controls.Add(Caption("Account Information", 500));
+            foreach (var field in new[] { "Account Name", "Account Number", "Account Type",
+                "Industry", "Primary Contact", "Owner", "Email", "Phone",
+                "Address 1", "City", "State / Province", "Country" })
+            {
+                var row = new FlowLayoutPanel { Width = 700, Height = 35 };
+                row.Controls.Add(Caption(field, 170));
+                row.Controls.Add(Input(""));
+                content.Controls.Add(row);
+            }
+            content.Controls.Add(Caption("Preview only. Changes are not saved to Dataverse.", 700));
+        }
+
+        private void ShowSitemapPreview()
+        {
+            var content = NewPreview("Sitemap Designer  /  Sales App");
+            content.Controls.Add(Caption("Design preview  •  Sample navigation", 800));
+            var tree = new TreeView { Width = 550, Height = 400, BackColor = PanelColor,
+                ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+            var root = tree.Nodes.Add("Sales App");
+            var area = root.Nodes.Add("Sales Area");
+            var customers = area.Nodes.Add("Customers");
+            foreach (var name in new[] { "Accounts", "Contacts", "Leads" }) customers.Nodes.Add(name);
+            var sales = area.Nodes.Add("Sales");
+            foreach (var name in new[] { "Opportunities", "Quotes", "Orders", "Invoices" }) sales.Nodes.Add(name);
+            area.Nodes.Add("Analytics").Nodes.Add("Sales Dashboard");
+            area.Nodes.Add("External").Nodes.Add("Company Website");
+            tree.ExpandAll();
+            content.Controls.Add(tree);
+            content.Controls.Add(Caption("Preview only. Changes are not saved to Dataverse.", 700));
         }
 
         private void ConfigureGrid()
