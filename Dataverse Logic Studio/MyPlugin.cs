@@ -11,12 +11,12 @@ namespace Dataverse_Logic_Studio
 {
     [Export(typeof(IXrmToolBoxPlugin)),
         ExportMetadata("Name", "Dataverse Logic Studio"),
-        ExportMetadata("Description", "Explore Dataverse table metadata, search columns, and save proposed schema changes as local drafts."),
+        ExportMetadata("Description", "Browse tables by solution, inspect columns and save local schema drafts."),
         ExportMetadata("SmallImageBase64", DiyalIcons.Small),
         ExportMetadata("BigImageBase64", DiyalIcons.Big),
-        ExportMetadata("BackgroundColor", "MidnightBlue"),
-        ExportMetadata("PrimaryFontColor", "White"),
-        ExportMetadata("SecondaryFontColor", "LightCyan")]
+        ExportMetadata("BackgroundColor", "AliceBlue"),
+        ExportMetadata("PrimaryFontColor", "Black"),
+        ExportMetadata("SecondaryFontColor", "DarkSlateGray")]
     public class MyPlugin : PluginBase
     {
         public override IXrmToolBoxPluginControl GetControl()
