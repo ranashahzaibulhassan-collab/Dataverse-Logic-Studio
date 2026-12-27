@@ -539,6 +539,7 @@ namespace Dataverse_Logic_Studio
             page.Controls.Add(split, 0, 1);
             var field = Picker("Detail field", 182);
             Action show = () => {
+                if (page.Disposing || page.IsDisposed || structure.IsDisposed || view.Disposing) return;
                 var row = view.CurrentRow?.DataBoundItem as DataRowView;
                 if (row == null || field.SelectedItem == null) return;
                 string raw = Convert.ToString(row[field.Text]);
