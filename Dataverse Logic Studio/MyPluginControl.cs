@@ -52,8 +52,10 @@ namespace Dataverse_Logic_Studio
         {
             return new ComboBox { AccessibleName = name, Width = width, DropDownWidth = 490,
                 DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Surface, ForeColor = Ink,
-                MaxDropDownItems = 16, AutoCompleteMode = AutoCompleteMode.SuggestAppend,
-                AutoCompleteSource = AutoCompleteSource.ListItems };
+                MaxDropDownItems = 16,
+                // WinForms validates DropDownList against the current source when setting the mode.
+                AutoCompleteSource = AutoCompleteSource.ListItems,
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend };
         }
 
         public MyPluginControl()
@@ -117,7 +119,7 @@ namespace Dataverse_Logic_Studio
 
             mainLayout = layout;
             var header = Strip();
-            var title = Caption("Dataverse Logic Studio  1.3", 300);
+            var title = Caption("Dataverse Logic Studio  1.3.1", 315);
             title.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             title.Height = 36;
             pages.Items.AddRange(routes);
