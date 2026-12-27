@@ -117,14 +117,17 @@ namespace Dataverse_Logic_Studio
 
             mainLayout = layout;
             var header = Strip();
-            var title = Caption("Dataverse Logic Studio  1.2", 300);
+            var title = Caption("Dataverse Logic Studio  1.3", 300);
             title.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             title.Height = 36;
             pages.Items.AddRange(routes);
+            environment.Width = 238;
             header.Height = 66;
             header.Dock = DockStyle.Top;
+            previousScreen = ActionButton("Previous", 100, () => MoveScreen(-1));
+            nextScreen = ActionButton("Next", 82, () => MoveScreen(1), true);
             header.Controls.AddRange(new Control[] { title, ActionButton("Home", 78, () => Navigate("Home")),
-                pages, ActionButton("Tables", 88, () => Navigate("Tables & columns"), true), environment,
+                previousScreen, pages, nextScreen, position, environment,
                 ActionButton("Close", 78, () => CloseTool()) });
             Controls.Add(body);
             Controls.Add(header);
@@ -215,6 +218,7 @@ namespace Dataverse_Logic_Studio
             body.Controls.Add(layout);
             pages.SelectedIndexChanged += (o, args) => { if (pages.SelectedIndex >= 0) Navigate(pages.Text); };
             pages.SelectedItem = "Tables & columns";
+            Navigate("Home");
             Sample();
             if (Service != null) BeginInvoke(new Action(() => {
                 if (!IsDisposed && Service != null && solutions.Items.Count == 0) LoadSolutions();
@@ -233,14 +237,48 @@ namespace Dataverse_Logic_Studio
         private readonly ComboBox pages = Picker("Screen", 228);
         private readonly Panel body = new Panel { Dock = DockStyle.Fill, BackColor = Surface, AutoScroll = true };
         private readonly Dictionary<string, Control> screens = new Dictionary<string, Control>();
-        private readonly string[] routes = { "Home", "Tables & columns", "Solutions", "Relationships", "Forms",
-            "Views", "Charts", "Dashboards", "Sitemap", "Model-driven apps", "Security roles",
-            "JavaScript Studio", "Web API & FetchXML", "C# Plugin Studio", "API Execution", "Data Explorer",
-            "Tools", "Utilities", "Settings", "Publish" };
+        private sealed class Section
+        {
+            public readonly string Title;
+            public readonly string[] Items;
+            public Section(string title, params string[] items) { Title = title; Items = items; }
+        }
+
+        // One source of truth for the dashboard, screen picker and sequential navigation.
+        private static readonly Section[] sections = {
+            new Section("01   Select data", "Solutions", "Tables & columns", "Relationships"),
+            new Section("02   Design", "Forms", "Views", "Charts", "Dashboards"),
+            new Section("03   Configure apps", "Sitemap", "Model-driven apps", "Security roles"),
+            new Section("04   Develop", "JavaScript Studio", "C# Plugin Studio", "Web API & FetchXML"),
+            new Section("05   Test", "API Execution", "Data Explorer"),
+            new Section("06   Release", "Publish"),
+            new Section("Workspace", "Tools", "Utilities", "Settings")
+        };
+        private static readonly string[] routes = new[] { "Home" }.Concat(sections.SelectMany(s => s.Items)).ToArray();
+        private readonly Label position = Caption("", 195);
+        private Action openSelectedSolution;
+        private Button previousScreen;
+        private Button nextScreen;
+
+        private void MoveScreen(int direction)
+        {
+            if (direction == 1 && pages.Text == "Solutions" && openSelectedSolution != null)
+            {
+                openSelectedSolution();
+                return;
+            }
+            int index = pages.SelectedIndex + direction;
+            if (index >= 0 && index < routes.Length) Navigate(routes[index]);
+        }
 
         private void Navigate(string name)
         {
             if (pages.Text != name) { pages.SelectedItem = name; return; }
+            int index = Array.IndexOf(routes, name);
+            previousScreen.Enabled = index > 0;
+            nextScreen.Enabled = index < routes.Length - 1;
+            nextScreen.Text = index == 0 ? "Start" : "Next";
+            position.Text = index == 0 ? "Home" : sections.First(g => g.Items.Contains(name)).Title;
             Control next;
             if (!screens.TryGetValue(name, out next))
             {
@@ -263,21 +301,45 @@ namespace Dataverse_Logic_Studio
 
         private Control HomeScreen()
         {
-            var home = Strip();
-            home.WrapContents = true;
-            home.Padding = new Padding(18);
-            var intro = Caption("Choose a screen   /   Dataverse Logic Studio 1.2", 640);
-            intro.Font = new Font("Segoe UI", 16, FontStyle.Bold);
-            intro.Height = 54;
+            var home = Strip(true);
+            home.Padding = new Padding(20, 12, 20, 12);
+            var intro = Caption("Dataverse workspace", 570);
+            intro.Font = new Font("Segoe UI", 18, FontStyle.Bold);
+            intro.Height = 44;
             home.Controls.Add(intro);
-            home.SetFlowBreak(intro, true);
-            foreach (string destination in routes.Skip(1))
+            home.Controls.Add(Caption("Start with Solutions to choose a table, or open any screen below.", 690));
+            foreach (var section in sections)
             {
-                var item = ActionButton(destination, 220, () => Navigate(destination), destination == "Tables & columns");
-                item.Height = 68;
-                item.Margin = new Padding(7);
-                home.Controls.Add(item);
+                var row = Strip();
+                row.Dock = DockStyle.None;
+                row.Padding = new Padding(6);
+                row.BackColor = section.Title == "Workspace" ? PanelColor : Color.FromArgb(237,246,255);
+                row.WrapContents = true;
+                row.AutoScroll = false;
+                var group = Caption(section.Title, 200);
+                group.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+                group.ForeColor = Color.FromArgb(22, 69, 120);
+                group.Height = 46;
+                row.Controls.Add(group);
+                foreach (var item in section.Items)
+                {
+                    var button = ActionButton(item, 192, () => Navigate(item), item == "Solutions");
+                    button.Height = 46;
+                    row.Controls.Add(button);
+                }
+                home.Controls.Add(row);
             }
+            Action fit = () => {
+                int width = Math.Max(440, Math.Min(home.ClientSize.Width - 74, 1080));
+                foreach (var row in home.Controls.OfType<FlowLayoutPanel>())
+                {
+                    row.Width = width;
+                    int perLine = Math.Max(1, (width - 20) / 206);
+                    row.Height = 14 + 52 * ((row.Controls.Count + perLine - 1) / perLine);
+                }
+            };
+            home.Resize += (o, e) => fit();
+            fit();
             return home;
         }
 
@@ -510,11 +572,27 @@ namespace Dataverse_Logic_Studio
                     show();
                 });
             }, true));
+            if (screen == "Solutions")
+            {
+                Action open = () => {
+                    var selected = view.CurrentRow?.DataBoundItem as DataRowView;
+                    if (selected == null) { MessageBox.Show("Load the solutions and select a row first."); return; }
+                    string key = Convert.ToString(selected["uniquename"]);
+                    Navigate("Tables & columns");
+                    var choice = solutions.Items.Cast<Choice>().FirstOrDefault(x => x.Name == key);
+                    if (choice == null) RefreshSolutions(key);
+                    else { solutions.SelectedItem = choice; LoadTables(); }
+                };
+                view.SelectionChanged += (o, e) => openSelectedSolution = view.CurrentRow == null ? null : open;
+                bar.Controls.Add(ActionButton("Open tables", 124, open, true));
+                view.CellDoubleClick += (sender, e) => { if (e.RowIndex >= 0) open(); };
+            }
             bar.Controls.Add(field);
-            bar.Controls.Add(ActionButton("Preview XML", 116, () => {
+            if (new[] { "Forms", "Charts", "Dashboards", "Views", "Sitemap" }.Contains(screen))
+                bar.Controls.Add(ActionButton("Preview XML", 116, () => {
                 try { preview(); } catch (Exception ex) { MessageBox.Show(ex.Message, "Check XML"); }
             }));
-            bar.Controls.Add(ActionButton("Open file", 95, () => OpenText(detail)));
+            if (screen != "Solutions") bar.Controls.Add(ActionButton("Open file", 95, () => OpenText(detail)));
             bar.Controls.Add(ActionButton("Save copy", 102, () => SaveText(screen + ".txt", detail.Text)));
             bar.Controls.Add(count);
             return page;
@@ -929,7 +1007,9 @@ namespace Dataverse_Logic_Studio
             }
         }
 
-        private void LoadSolutions()
+        private void LoadSolutions() { RefreshSolutions(null); }
+
+        private void RefreshSolutions(string requestedName)
         {
             if (Service == null) return;
             solutions.Items.Clear();
@@ -960,6 +1040,14 @@ namespace Dataverse_Logic_Studio
                     if (IsDisposed || request != catalogVersion || args.Cancelled) return;
                     solutions.Items.Add(new Choice { Title = "All tables in environment" });
                     if (args.Error == null) solutions.Items.AddRange((Choice[])args.Result);
+                    if (requestedName != null && args.Error == null)
+                    {
+                        var match = solutions.Items.Cast<Choice>().FirstOrDefault(x => x.Name == requestedName);
+                        if (match == null) { hint.Text = "Solution unavailable. Refresh the list."; return; }
+                        solutions.SelectedItem = match;
+                        LoadTables();
+                        return;
+                    }
                     solutions.SelectedIndex = 0;
                     if (args.Error != null)
                     {
@@ -1075,6 +1163,7 @@ namespace Dataverse_Logic_Studio
             bool hadService = Service != null;
             base.UpdateConnection(newService, detail, actionName, parameter);
             organizationUrl = detail?.WebApplicationUrl;
+            openSelectedSolution = null;
             if (hadService && mainLayout != null)
             {
                 Navigate("Tables & columns");
