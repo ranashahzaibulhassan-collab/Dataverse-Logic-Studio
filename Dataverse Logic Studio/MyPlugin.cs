@@ -11,7 +11,7 @@ namespace Dataverse_Logic_Studio
 {
     [Export(typeof(IXrmToolBoxPlugin)),
         ExportMetadata("Name", "Dataverse Logic Studio"),
-        ExportMetadata("Description", "Browse tables by solution, inspect columns and save local schema drafts."),
+        ExportMetadata("Description", "Edit client-side form JavaScript, preview FetchXML and copy Web API URLs."),
         ExportMetadata("SmallImageBase64", DiyalIcons.Small),
         ExportMetadata("BigImageBase64", DiyalIcons.Big),
         ExportMetadata("BackgroundColor", "AliceBlue"),

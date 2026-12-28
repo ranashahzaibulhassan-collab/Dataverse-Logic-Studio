@@ -238,7 +238,13 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="FormLibrary.js"><LogicalName>FormLibrary.js</LogicalName></EmbeddedResource>
     <Compile Include="MyPlugin.cs" />
+    <Compile Include="JavaScriptStudio.cs" />
+    <Compile Include="ScriptBuilder.cs" />
+    <Compile Include="ApiQuery.cs" />
+    <Compile Include="ApiStudio.cs" />
+    <Compile Include="WebResources.cs" />
     <Compile Include="MyPluginControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
